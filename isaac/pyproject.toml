@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling>=1.18"]
+build-backend = "hatchling.build"
+
+[project]
+name = "falconer-isaac"
+version = "0.1.0"
+description = "Isaac Lab cube stacking for Inspect Robots: robot, task, and a scripted policy."
+requires-python = ">=3.12,<3.13"
+license = "MIT"
+# Isaac Sim and Isaac Lab come from scripts/install.sh, which needs version overrides.
+dependencies = ["inspect-robots>=1.0,<2", "numpy>=2"]
+
+[project.entry-points."inspect_robots.embodiments"]
+isaac_stack = "falconer_isaac.embodiment:IsaacStackEmbodiment"
+
+[project.entry-points."inspect_robots.policies"]
+stack_script = "falconer_isaac.policy:StackScriptPolicy"
+
+[project.entry-points."inspect_robots.tasks"]
+stack-cubes = "falconer_isaac.task:stack_cubes"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/falconer_isaac"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
