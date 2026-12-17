@@ -1,2 +1,2 @@
-/** What can drive the robot. `script-drop` fails on purpose, to check the scoring. */
-export type PolicyChoice = 'script' | 'script-drop' | 'model';
+/** What can drive the robot. Each task offers some of these. `script-drop` and `random` check the scoring. */
+export type PolicyChoice = 'script' | 'script-drop' | 'random' | 'model';

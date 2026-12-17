@@ -1,8 +1,5 @@
 import { useEffect, useState } from 'react';
 
-// The simulated robot takes 20 steps a second.
-const STEP_MS = 50;
-
 export interface Playback {
   index: number;
   playing: boolean;
@@ -13,8 +10,8 @@ export interface Playback {
   follow: () => void;
 }
 
-/** Which of `count` pictures to show. Live trials follow the newest one until the user takes over. */
-export function usePlayback(count: number, live: boolean): Playback {
+/** Which of `count` pictures to show, replaying at the robot's own speed. Live trials follow the newest one until the user takes over. */
+export function usePlayback(count: number, live: boolean, stepsPerSecond: number): Playback {
   const [chosen, setChosen] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [takenOver, setTakenOver] = useState(false);
@@ -31,9 +28,9 @@ export function usePlayback(count: number, live: boolean): Playback {
       setPlaying(false);
       return undefined;
     }
-    const timer = setTimeout(() => setChosen(index + 1), STEP_MS);
+    const timer = setTimeout(() => setChosen(index + 1), 1000 / stepsPerSecond);
     return () => clearTimeout(timer);
-  }, [playing, following, index, last]);
+  }, [playing, following, index, last, stepsPerSecond]);
 
   const seek = (next: number) => {
     setTakenOver(true);

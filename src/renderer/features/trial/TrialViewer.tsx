@@ -1,6 +1,8 @@
 import { useCallback, type CSSProperties } from 'react';
+import { layoutName } from '../../../shared/layoutName';
 import { outcomeText } from '../../../shared/outcomeText';
 import type { PickedTrial } from '../../../shared/pickTrial';
+import { profileOf } from '../../../shared/tasks/profileOf';
 import { usePolled } from '../../usePolled';
 import { CameraView } from './CameraView';
 import { PlaybackBar } from './PlaybackBar';
@@ -8,22 +10,23 @@ import { usePlayback } from './usePlayback';
 
 /** A trial's cameras, live while it runs and replayable afterward. */
 export function TrialViewer({ run, trial }: PickedTrial) {
+  const { starting, stepsPerSecond } = profileOf(run.task);
   const live = trial.outcome === 'running';
   const list = useCallback(() => window.falconer.listFrames(run.path, trial.id), [run.path, trial.id]);
   const [frames] = usePolled(list, live ? 150 : 5000);
   const steps = frames?.steps ?? [];
-  const playback = usePlayback(steps.length, live);
+  const playback = usePlayback(steps.length, live, stepsPerSecond);
   const step = steps[playback.index];
 
   return (
     <section className="trial">
       <header>
-        <h3>Layout {trial.layout.replace('layout-', '')} · {run.policy}</h3>
-        <span className={`outcome-text ${trial.outcome}`}>{run.status === 'starting' ? 'Starting Isaac…' : outcomeText(trial)}</span>
+        <h3>{layoutName(trial.layout)} · {run.policy}</h3>
+        <span className={`outcome-text ${trial.outcome}`}>{run.status === 'starting' ? starting.status : outcomeText(trial, run.task)}</span>
       </header>
       {step === undefined && (
         <p className="empty">
-          {run.status === 'starting' && 'Isaac takes about 10 seconds to start, or a few minutes the first time.'}
+          {run.status === 'starting' && starting.hint}
           {run.status !== 'starting' && frames && (live ? 'Waiting for the first picture…' : 'No camera footage was saved.')}
         </p>
       )}

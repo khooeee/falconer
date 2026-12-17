@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { isActive } from '../../../shared/isActive';
 import type { Run } from '../../../shared/run';
 import { successRate } from '../../../shared/successRate';
+import { profileOf } from '../../../shared/tasks/profileOf';
 import type { Trial } from '../../../shared/trial';
 import { OutcomeCell } from './OutcomeCell';
 
@@ -14,7 +15,6 @@ interface RunRowProps {
 }
 
 const STATUS: Partial<Record<Run['status'], string>> = {
-  starting: 'Starting Isaac…',
   running: 'Running',
   stopped: 'Stopped early',
   error: 'Did not finish',
@@ -23,6 +23,7 @@ const STATUS: Partial<Record<Run['status'], string>> = {
 export function RunRow({ run, columns, pickedTrial, onPick, onChanged }: RunRowProps) {
   const [stopping, setStopping] = useState(false);
   const active = isActive(run);
+  const status = run.status === 'starting' ? profileOf(run.task).starting.status : STATUS[run.status];
   const when = new Date(run.startedAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   const stop = () => {
     setStopping(true);
@@ -37,11 +38,11 @@ export function RunRow({ run, columns, pickedTrial, onPick, onChanged }: RunRowP
       <tr>
         <th scope="row">
           <div>{run.policy}</div>
-          <small>{[when, STATUS[run.status]].filter(Boolean).join(' · ')}</small>
+          <small>{[when, status].filter(Boolean).join(' · ')}</small>
         </th>
         {Array.from({ length: columns }, (_, n) => (
           <td key={n}>
-            {run.trials[n] && <OutcomeCell trial={run.trials[n]} picked={run.trials[n].id === pickedTrial} onPick={onPick} />}
+            {run.trials[n] && <OutcomeCell task={run.task} trial={run.trials[n]} picked={run.trials[n].id === pickedTrial} onPick={onPick} />}
           </td>
         ))}
         <td className="rate">{successRate(run.trials)}</td>

@@ -1,8 +1,8 @@
 import type { RunRequest } from './runRequest';
+import { profileOf } from './tasks/profileOf.ts';
 
 /** The name shown for a run's policy. */
-export function policyLabel({ policy, model }: Pick<RunRequest, 'policy' | 'model'>): string {
-  if (policy === 'script') return 'Script';
-  if (policy === 'script-drop') return 'Script that drops a cube';
-  return model.split('/').at(-1) || 'AI model';
+export function policyLabel({ task, policy, model }: Pick<RunRequest, 'task' | 'policy' | 'model'>): string {
+  if (policy === 'model') return model.split('/').at(-1) || 'AI model';
+  return profileOf(task).policies.find(({ value }) => value === policy)?.name ?? policy;
 }
