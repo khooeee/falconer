@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { pickTrial } from '../../../shared/pickTrial';
 import type { Run } from '../../../shared/run';
-import { taskTitle } from '../../../shared/taskTitle';
+import { profileOf } from '../../../shared/tasks/profileOf';
 import { TrialViewer } from '../trial/TrialViewer';
 import { RunGrid } from './RunGrid';
 
@@ -21,7 +21,7 @@ export function TaskPage({ task, runs, canStart, onNewRun, onChanged }: TaskPage
   return (
     <div className="page task">
       <header className="page-header">
-        <h2>{taskTitle(task)}</h2>
+        <h2>{profileOf(task).title}</h2>
         <button className="primary" disabled={!canStart} title={canStart ? undefined : 'Wait for the current run, or stop it'} onClick={onNewRun}>
           New run
         </button>

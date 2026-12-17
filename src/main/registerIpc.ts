@@ -2,10 +2,12 @@ import { dialog, ipcMain, shell } from 'electron';
 import { isInside } from '../shared/isInside';
 import type { RunRequest } from '../shared/runRequest';
 import type { AppSettings } from '../shared/settings';
+import { installCubepick } from './cubepick/installCubepick';
+import { readEnvironment } from './environment/readEnvironment';
 import { listFrames } from './frames/listFrames';
 import { readFrame } from './frames/readFrame';
-import { readEnvironment } from './isaac/readEnvironment';
 import { readGpu } from './isaac/readGpu';
+import { readIsaacEnvironment } from './isaac/readIsaacEnvironment';
 import { runsRoot } from './paths';
 import { forgetRun, listRuns } from './runs/listRuns';
 import type { RunProcess } from './runs/RunProcess';
@@ -38,15 +40,16 @@ export function registerIpc(runner: RunProcess): void {
     return readFrame(dir, trial, camera, step);
   });
 
-  ipcMain.handle('environment:get', () => readEnvironment());
+  ipcMain.handle('environment:get', (_event, task: string) => readEnvironment(task));
   ipcMain.handle('environment:pick', async () => {
     const picked = await dialog.showOpenDialog({
       properties: ['openDirectory', 'showHiddenFiles'],
       message: 'Choose the folder Isaac was installed into',
     });
     if (picked.filePaths[0]) await updateSettings({ environment: picked.filePaths[0] });
-    return readEnvironment();
+    return readIsaacEnvironment();
   });
+  ipcMain.handle('environment:install-cubepick', () => installCubepick());
   ipcMain.handle('gpu:get', () => readGpu());
 
   ipcMain.on('settings:theme', (event) => {

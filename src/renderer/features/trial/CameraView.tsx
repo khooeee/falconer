@@ -1,6 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { taskTitle } from '../../../shared/taskTitle';
 
+// Below this width, smoothing would blur a picture's few dots away.
+const SMOOTH_FROM_PX = 64;
+
 interface CameraViewProps {
   run: string;
   trial: string;
@@ -22,6 +25,7 @@ export function CameraView({ run, trial, camera, step }: CameraViewProps) {
       drawn.current = request;
       context.canvas.width = frame.width;
       context.canvas.height = frame.height;
+      context.canvas.style.imageRendering = frame.width < SMOOTH_FROM_PX ? 'pixelated' : 'auto';
       context.putImageData(new ImageData(frame.pixels, frame.width, frame.height), 0, 0);
     }).catch(() => {});
   }, [run, trial, camera, step]);

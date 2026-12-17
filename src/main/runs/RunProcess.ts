@@ -4,7 +4,9 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { runArgs } from '../../shared/runArgs';
 import type { RunRequest } from '../../shared/runRequest';
-import { inspectRobotsIn, readEnvironment } from '../isaac/readEnvironment';
+import { profileOf } from '../../shared/tasks/profileOf';
+import { inspectRobotsIn } from '../environment/inspectRobotsIn';
+import { readEnvironment } from '../environment/readEnvironment';
 import { dataRoot, runsRoot } from '../paths';
 import { readSettings } from '../settings';
 import { shellEnv } from '../shellEnv/shellEnv';
@@ -56,15 +58,17 @@ export class RunProcess {
   }
 
   private async launch(request: RunRequest): Promise<string> {
-    if (!readSettings().acceptedIsaacLicense) throw new Error('Accept the Isaac Sim license first.');
-    const environment = await readEnvironment();
+    const { needsIsaac } = profileOf(request.task);
+    if (needsIsaac && !readSettings().acceptedIsaacLicense) throw new Error('Accept the Isaac Sim license first.');
+    const environment = await readEnvironment(request.task);
     if (environment.problem) throw new Error(environment.problem);
 
     const dir = path.join(runsRoot(), runFolderName(request.task, new Date()));
     await mkdir(dir, { recursive: true });
     await writeFile(path.join(dir, REQUEST_FILE), JSON.stringify(request, null, 2), 'utf8');
 
-    const env = { ...(await shellEnv.get()), OMNI_KIT_ACCEPT_EULA: 'yes', PYTHONUNBUFFERED: '1' };
+    const license = needsIsaac ? { OMNI_KIT_ACCEPT_EULA: 'yes' } : {};
+    const env = { ...(await shellEnv.get()), ...license, PYTHONUNBUFFERED: '1' };
     const output = openSync(path.join(dir, OUTPUT_FILE), 'w');
     const child = spawn(inspectRobotsIn(environment.path), runArgs(request, dir), {
       cwd: dataRoot(), env, stdio: ['ignore', output, output],

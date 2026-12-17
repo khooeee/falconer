@@ -1,19 +1,20 @@
 import { useState } from 'react';
 import { isActive } from '../shared/isActive';
 import type { RunRequest } from '../shared/runRequest';
+import { TASKS } from '../shared/tasks/tasks';
 import { NewRunPage } from './features/new-run/NewRunPage';
 import { TaskPage } from './features/runs/TaskPage';
 import { Sidebar } from './features/sidebar/Sidebar';
 import { useRuns } from './useRuns';
 
-const FIRST_TASK = 'stack-cubes';
+const KNOWN_TASKS = TASKS.map(({ id }) => id);
 
 export function App() {
   const { runs, refresh } = useRuns();
-  const [task, setTask] = useState(FIRST_TASK);
+  const [task, setTask] = useState(KNOWN_TASKS[0]!);
   const [newRun, setNewRun] = useState(false);
   const [lastRequest, setLastRequest] = useState<RunRequest | null>(null);
-  const tasks = [...new Set([FIRST_TASK, ...(runs ?? []).map((run) => run.task)])];
+  const tasks = [...new Set([...KNOWN_TASKS, ...(runs ?? []).map((run) => run.task)])];
   const busyTask = runs?.find(isActive)?.task ?? null;
 
   const start = async (request: RunRequest) => {

@@ -8,17 +8,17 @@ const getGpu = () => window.falconer.getGpu();
 // The stacking task used 4.2 GB, plus some room to start.
 const NEEDED_MB = 6 * 1024;
 
-/** Shows only what still stands in the way of a run. */
-export function ReadyCheck({ onReady }: { onReady: (ready: boolean) => void }) {
+/** Shows only what still stands in the way of an Isaac run. */
+export function IsaacReadyCheck({ task, onReady }: { task: string; onReady: (ready: boolean) => void }) {
   const [environment, setEnvironment] = useState<Environment | null>(null);
   const [accepted, setAccepted] = useState<boolean | null>(null);
   const [gpu] = usePolled(getGpu, 2000);
   const free = gpu && gpu.totalMb - gpu.usedMb;
 
   useEffect(() => {
-    void window.falconer.getEnvironment().then(setEnvironment);
+    void window.falconer.getEnvironment(task).then(setEnvironment);
     void window.falconer.getSettings().then((settings) => setAccepted(settings.acceptedIsaacLicense));
-  }, []);
+  }, [task]);
   const ready = environment?.problem === null && accepted === true;
   useEffect(() => onReady(ready), [ready, onReady]);
 

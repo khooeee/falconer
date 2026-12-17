@@ -16,8 +16,11 @@ export interface FalconerApi {
   deleteRun(path: string): Promise<boolean>;
   listFrames(runPath: string, trial: string): Promise<TrialFrames>;
   readFrame(runPath: string, trial: string, camera: string, step: number): Promise<Frame>;
-  getEnvironment(): Promise<Environment>;
+  /** The Python environment this task runs in. */
+  getEnvironment(task: string): Promise<Environment>;
+  /** Asks for the folder Isaac is in. */
   pickEnvironment(): Promise<Environment>;
+  installCubepick(): Promise<Environment>;
   getGpu(): Promise<Gpu | null>;
   getSettings(): Promise<AppSettings>;
   updateSettings(patch: Partial<AppSettings>): Promise<AppSettings>;

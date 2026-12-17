@@ -1,6 +1,6 @@
 import type { Gpu } from '../../shared/gpu';
 import { parseGpu } from '../../shared/parseGpu';
-import { runCommand } from './runCommand';
+import { runCommand } from '../environment/runCommand';
 
 /** The first NVIDIA GPU, or null when there is none. */
 export async function readGpu(): Promise<Gpu | null> {

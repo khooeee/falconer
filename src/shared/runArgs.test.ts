@@ -24,3 +24,15 @@ test('the script needs the cube positions, and can be told to fail', () => {
   assert.ok(!runArgs(base, '/runs/a').includes('fail=true'));
   assert.ok(runArgs({ ...base, policy: 'script-drop' }, '/runs/a').includes('fail=true'));
 });
+
+test('Cubepick runs in its own world, with its own policies', () => {
+  const cubepick: RunRequest = { ...base, task: 'cubepick-reach', maxSteps: 80 };
+  const after = (args: string[], flag: string) => args[args.indexOf(flag) + 1];
+  const script = runArgs(cubepick, '/runs/a');
+  assert.equal(after(script, '--embodiment'), 'cubepick');
+  assert.equal(after(script, '--policy'), 'scripted');
+  assert.ok(script.includes('num_scenes=3'));
+  assert.ok(!script.includes('show_cubes=true'));
+  assert.equal(after(runArgs({ ...cubepick, policy: 'random' }, '/runs/a'), '--policy'), 'random');
+  assert.equal(after(runArgs({ ...cubepick, policy: 'model' }, '/runs/a'), '--policy'), 'agent');
+});

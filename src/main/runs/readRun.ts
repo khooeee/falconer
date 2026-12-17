@@ -6,6 +6,7 @@ import { policyLabel } from '../../shared/policyLabel';
 import { readTrials } from '../../shared/readTrials';
 import type { Run, RunStatus } from '../../shared/run';
 import type { RunRequest } from '../../shared/runRequest';
+import { profileOf } from '../../shared/tasks/profileOf';
 import type { Trial } from '../../shared/trial';
 import { readJson } from './jsonFile';
 import { findFramesDir, findLog, OUTPUT_FILE, REQUEST_FILE } from './runFiles';
@@ -43,8 +44,10 @@ async function statusOf(dir: string, log: EvalLog | null, active: boolean): Prom
 /** Adds the trials still to come, and settles ones left `running` by a run that died. */
 function withWaiting(trials: Trial[], request: RunRequest | null, active: boolean): Trial[] {
   if (!active) return trials.map((trial) => (trial.outcome === 'running' ? { ...trial, outcome: 'stopped' } : trial));
-  const waiting = Array.from({ length: request?.layouts ?? 0 }, (_, n): Trial => ({
-    id: `layout-${n}-e0`, layout: `layout-${n}`, outcome: 'waiting', reason: null,
+  if (!request) return trials;
+  const { scenePrefix } = profileOf(request.task);
+  const waiting = Array.from({ length: request.layouts }, (_, n): Trial => ({
+    id: `${scenePrefix}${n}-e0`, layout: `${scenePrefix}${n}`, outcome: 'waiting', reason: null,
   }));
   return [...trials, ...waiting.slice(trials.length)];
 }
