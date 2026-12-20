@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling>=1.18"]
+build-backend = "hatchling.build"
+
+[project]
+name = "falconer-mujoco"
+version = "0.1.0"
+description = "MuJoCo Franka cube stacking for Inspect Robots: robot, task, and a scripted policy."
+requires-python = ">=3.12,<3.13"
+license = "MIT"
+dependencies = ["inspect-robots>=1.0,<2", "mujoco>=3", "numpy>=2"]
+
+[project.entry-points."inspect_robots.embodiments"]
+mujoco_stack = "falconer_mujoco.embodiment:MuJoCoStackEmbodiment"
+
+[project.entry-points."inspect_robots.policies"]
+mujoco_script = "falconer_mujoco.policy:MujocoScriptPolicy"
+
+[project.entry-points."inspect_robots.tasks"]
+stack-cubes-mujoco = "falconer_mujoco.task:stack_cubes_mujoco"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/falconer_mujoco"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

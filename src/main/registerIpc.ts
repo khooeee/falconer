@@ -5,6 +5,7 @@ import type { AppSettings } from '../shared/settings';
 import { installCubepick } from './cubepick/installCubepick';
 import { readEnvironment } from './environment/readEnvironment';
 import { listFrames } from './frames/listFrames';
+import { installMujoco } from './mujoco/installMujoco';
 import { readFrame } from './frames/readFrame';
 import { readGpu } from './isaac/readGpu';
 import { readIsaacEnvironment } from './isaac/readIsaacEnvironment';
@@ -50,6 +51,7 @@ export function registerIpc(runner: RunProcess): void {
     return readIsaacEnvironment();
   });
   ipcMain.handle('environment:install-cubepick', () => installCubepick());
+  ipcMain.handle('environment:install-mujoco', () => installMujoco());
   ipcMain.handle('gpu:get', () => readGpu());
 
   ipcMain.on('settings:theme', (event) => {

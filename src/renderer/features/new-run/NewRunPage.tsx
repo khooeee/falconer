@@ -6,6 +6,7 @@ import { profileOf } from '../../../shared/tasks/profileOf';
 import { errorText } from '../../errorText';
 import { CubepickReadyCheck } from './CubepickReadyCheck';
 import { IsaacReadyCheck } from './IsaacReadyCheck';
+import { MujocoReadyCheck } from './MujocoReadyCheck';
 import { ModelFields } from './ModelFields';
 import { NumberField } from './NumberField';
 import { PolicyPicker } from './PolicyPicker';
@@ -60,7 +61,13 @@ export function NewRunPage({ task, last, onStart, onClose }: NewRunPageProps) {
           onChange={(maxSteps) => change({ maxSteps })}
         />
       </div>
-      {profile.needsIsaac ? <IsaacReadyCheck task={task} onReady={setReady} /> : <CubepickReadyCheck task={task} onReady={setReady} />}
+      {profile.needsIsaac ? (
+        <IsaacReadyCheck task={task} onReady={setReady} />
+      ) : profile.env === 'mujoco' ? (
+        <MujocoReadyCheck task={task} onReady={setReady} />
+      ) : (
+        <CubepickReadyCheck task={task} onReady={setReady} />
+      )}
       {error && <p className="problem" role="alert">{error}</p>}
       <div className="form-actions">
         <button type="submit" className="primary" disabled={!ready || starting}>
