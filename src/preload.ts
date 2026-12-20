@@ -19,6 +19,7 @@ const api: FalconerApi = {
   getEnvironment: (task) => ipcRenderer.invoke('environment:get', task),
   pickEnvironment: () => ipcRenderer.invoke('environment:pick'),
   installCubepick: () => ipcRenderer.invoke('environment:install-cubepick'),
+  installMujoco: () => ipcRenderer.invoke('environment:install-mujoco'),
   getGpu: () => ipcRenderer.invoke('gpu:get'),
   getSettings: () => ipcRenderer.invoke('settings:get'),
   updateSettings: (patch) => ipcRenderer.invoke('settings:update', patch),

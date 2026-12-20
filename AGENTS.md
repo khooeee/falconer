@@ -8,18 +8,20 @@ Electron app for running robot policies through Inspect Robots, in Isaac Lab or 
 - `npm test` — Node test runner for shared helpers.
 - `npm run package` — Electron Forge package build.
 - `npm run check` — all of the above.
-- `python -m pytest` in `isaac/` — tests for the Isaac side. They do not start Isaac.
+- `python -m pytest` in `isaac/` and `mujoco/` — tests for the Python packages. They do not start a simulator.
 
 ## Code map
 
 - `isaac/` — Python package the app runs: the simulated robot, the cube task, and the script. `scripts/install.sh` builds the environment.
-- `~/falconer/` — everything the app saves, outside the repo. `FALCONER_DATA_ROOT` replaces it. `runs/` has one folder per run, and `isaac-env/` is the default Isaac environment, and `cubepick-env/` is the small one the app installs for Cubepick.
+- `mujoco/` — the same cube task in MuJoCo: Franka arm, MJCF scene, scripted policy. The app installs it editable into `mujoco-env/`.
+- `~/falconer/` — everything the app saves, outside the repo. `FALCONER_DATA_ROOT` replaces it. `runs/` has one folder per run, and `isaac-env/` is the default Isaac environment, and `cubepick-env/` and `mujoco-env/` are the small ones the app installs for Cubepick and the MuJoCo task.
 - `src/main.ts`, `src/main/createWindow.ts`, `src/main/registerIpc.ts`, `src/main/confirmQuit.ts` — Electron entry, window, IPC handlers, and the question asked before quitting in the middle of a run.
 - `src/main/runs/` — `RunProcess.ts` starts and stops `inspect-robots`. The rest finds and reads saved runs.
 - `src/main/frames/` — lists and reads the camera pictures a run saves.
 - `src/main/environment/` — finds and checks the Python environment a task runs in.
 - `src/main/isaac/` — the Isaac environment and GPU memory.
 - `src/main/cubepick/` — the Cubepick environment, and installing it with uv.
+- `src/main/mujoco/` — the MuJoCo environment, and installing Inspect Robots, MuJoCo, and the local `mujoco/` package with uv.
 - `src/main/shellEnv/` — the user's login shell environment, so runs find API keys when the app starts from the desktop.
 - `src/main/settings.ts`, `src/main/paths.ts` — saved settings and the data folder paths.
 - `src/shared/` — types and pure helpers used by main, renderer, and tests. `runArgs.ts` turns a request into the `inspect-robots` command, `readTrials.ts` reads its log, and `parseNpy.ts` reads its pictures.

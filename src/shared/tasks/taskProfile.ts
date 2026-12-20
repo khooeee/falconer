@@ -14,6 +14,8 @@ export interface TaskProfile {
   title: string;
   /** Needs the Isaac folder, NVIDIA's license, and a GPU. */
   needsIsaac: boolean;
+  /** Its own Python environment instead of the small shared one. */
+  env?: 'mujoco';
   policies: PolicyOption[];
   /** What to know before judging an AI model on this task. */
   modelNote: string | null;

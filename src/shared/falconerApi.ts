@@ -21,6 +21,7 @@ export interface FalconerApi {
   /** Asks for the folder Isaac is in. */
   pickEnvironment(): Promise<Environment>;
   installCubepick(): Promise<Environment>;
+  installMujoco(): Promise<Environment>;
   getGpu(): Promise<Gpu | null>;
   getSettings(): Promise<AppSettings>;
   updateSettings(patch: Partial<AppSettings>): Promise<AppSettings>;
