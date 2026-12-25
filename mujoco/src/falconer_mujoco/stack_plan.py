@@ -26,9 +26,6 @@ class PlanStep:
     point: np.ndarray | None = None
     gripper: float = 1.0
     align: bool = False
-    # Carry steps turn the wrist back to its home heading: a cube-aligned yaw can
-    # put the place targets near the edge of the arm's reach.
-    home_yaw: bool = False
     settle: int = 0
 
 
@@ -47,15 +44,15 @@ def _pick(cube: int) -> tuple[PlanStep, ...]:
     return (
         PlanStep("move above cube", cube, CLEARANCE_M, align=True),
         PlanStep("lower onto cube", cube, align=True, settle=4),
-        PlanStep("close gripper", cube, gripper=0.0, settle=60),
+        PlanStep("close gripper", cube, gripper=0.0, settle=12),
+        PlanStep("lift", height=LIFT_Z, gripper=0.0),
     )
 
 
 def _place(onto: int) -> tuple[PlanStep, ...]:
     return (
-        PlanStep("lift", height=LIFT_Z, gripper=0.0),
-        PlanStep("move above stack", onto, CUBE_M + CLEARANCE_M / 2, gripper=0.0, home_yaw=True),
-        PlanStep("lower onto stack", onto, CUBE_M + 0.004, gripper=0.0, home_yaw=True, settle=6),
-        PlanStep("open gripper", onto, CUBE_M + 0.004, home_yaw=True, settle=12),
-        PlanStep("back away", onto, CUBE_M + CLEARANCE_M, home_yaw=True, settle=20),
+        PlanStep("move above stack", onto, CUBE_M + CLEARANCE_M / 2, gripper=0.0),
+        PlanStep("lower onto stack", onto, CUBE_M + 0.004, gripper=0.0, settle=6),
+        PlanStep("open gripper", onto, CUBE_M + 0.004, settle=12),
+        PlanStep("back away", onto, CUBE_M + CLEARANCE_M, settle=20),
     )

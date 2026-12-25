@@ -7,7 +7,7 @@ import mujoco
 import numpy as np
 
 from falconer_mujoco.layout import CUBE_NAMES, cube_layout
-from falconer_mujoco.observe import IMAGE_SIZE
+from falconer_mujoco.observe import FINGER_OPEN_M, IMAGE_SIZE
 
 CONTROL_HZ = 20.0
 TIMESTEP = 0.002
@@ -16,14 +16,14 @@ SUBSTEPS = round(1.0 / CONTROL_HZ / TIMESTEP)
 # A few steps with the arm held still let the cubes settle after a reset.
 SETTLE_STEPS = 5
 
-_SCENE = Path(str(resources.files("falconer_mujoco") / "assets" / "scene.xml"))
+SCENE_XML = Path(str(resources.files("falconer_mujoco") / "assets" / "scene.xml"))
 
 
 class World:
     """One compiled scene. MuJoCo is cheap enough that a fresh World per run is fine."""
 
     def __init__(self) -> None:
-        self.model = mujoco.MjModel.from_xml_path(str(_SCENE))
+        self.model = mujoco.MjModel.from_xml_path(str(SCENE_XML))
         self.data = mujoco.MjData(self.model)
         self.renderer = mujoco.Renderer(self.model, IMAGE_SIZE, IMAGE_SIZE)
         self.eef_site = _id(self.model, mujoco.mjtObj.mjOBJ_SITE, "eef_site")
@@ -65,9 +65,21 @@ class World:
         for _ in range(SUBSTEPS):
             mujoco.mj_step(self.model, self.data)
 
+    def arm_q(self) -> np.ndarray:
+        """The arm's joint angles right now."""
+        return self.data.qpos[:7].copy()
+
     def neutral_rotation(self) -> np.ndarray:
         """The eef rotation at the home pose, before any yaw is applied."""
         return self.data.site_xmat[self.eef_site].reshape(3, 3).copy()
+
+    def gripper(self) -> float:
+        """How open the gripper is, from 0 (closed) to 1 (fully open)."""
+        return float(np.clip(self.data.qpos[self.finger_qpos].mean() / FINGER_OPEN_M, 0.0, 1.0))
+
+    def cube_positions(self) -> np.ndarray:
+        """Cube centres in blue, red, green order."""
+        return np.array([self.data.xpos[self.cube_bodies[name]] for name in CUBE_NAMES])
 
     def cube_speeds(self) -> np.ndarray:
         """Linear speed of each cube, for the stillness check."""
