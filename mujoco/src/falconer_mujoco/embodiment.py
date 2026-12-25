@@ -21,7 +21,8 @@ A Franka arm with a two-finger gripper stands at the origin, facing +x across a 
 The gripper always points straight down. dyaw turns it counterclockwise seen from above.
 gripper: 1 opens, 0 closes. eef_pos is the point between the fingertips.
 Three 4 cm cubes (blue, red, green) start on the table. A cube's centre is at z = 0.47 there.
-table_cam faces the robot from across the table. wrist_cam is mounted on the hand.
+table_cam faces the robot from across the table. wrist_cam rides behind the
+gripper, looking forward and down past the fingertips.
 A trial succeeds once the stack stands still and the gripper is fully open."""
 
 
@@ -47,7 +48,7 @@ class MuJoCoStackEmbodiment(EmbodimentBase):
         """Start MuJoCo on first use, then lay out the cubes for this seed."""
         if self._world is None:
             self._world = World()
-            self._ik = ArmIK(self._world.model, self._world.data, self._world.eef_site)
+            self._ik = ArmIK(self._world.model, self._world.eef_site)
         self._world.reset(seed)
         self._instruction = scene.instruction
         self._still = 0
@@ -66,7 +67,7 @@ class MuJoCoStackEmbodiment(EmbodimentBase):
         lead, yaw_lead = self._target.advance(move, turn, *self._hand())
         target_pos = self._hand()[0] + lead
         target_yaw = self._hand()[1] + yaw_lead
-        arm_q = self._ik.solve(target_pos, rz(target_yaw) @ self._neutral)
+        arm_q = self._ik.solve(world.arm_q(), target_pos, rz(target_yaw) @ self._neutral)
         world.step(arm_q, gripper)
         self._seen = to_observation(world, self._instruction, self._show_cubes)
         reason = self._ending()
@@ -93,10 +94,11 @@ class MuJoCoStackEmbodiment(EmbodimentBase):
     def _ending(self) -> str | None:
         """A dropped cube ends the trial; a finished stack must hold for a moment."""
         world = self._world
-        gone = dropped(world)
+        cubes = world.cube_positions()
+        gone = dropped(cubes)
         if gone is not None:
             return gone
-        if stacked(world):
+        if stacked(cubes, world.cube_speeds(), world.gripper()):
             self._still += 1
             if self._still >= STILL_STEPS:
                 return SUCCESS

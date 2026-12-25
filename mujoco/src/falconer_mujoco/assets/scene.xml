@@ -1,7 +1,8 @@
 <mujoco model="panda">
   <compiler angle="radian" meshdir="assets" autolimits="true"/>
 
-  <option integrator="implicitfast" timestep="0.002" iterations="50" tolerance="1e-8"/>
+  <!-- An elliptic cone with a raised impratio keeps a gripped cube from creeping out of the fingers. -->
+  <option integrator="implicitfast" timestep="0.002" iterations="50" tolerance="1e-8" cone="elliptic" impratio="10"/>
 
   <default>
     <default class="panda">
@@ -207,8 +208,10 @@
                     <geom mesh="link7_7" material="white" class="visual"/>
                     <geom mesh="link7_c" class="collision"/>
                     <body name="hand" pos="0 0 0.107" quat="0.9238795 0 0 -0.3826834">
-                      <site name="eef_site" pos="0 0 0.11" size="0.004" rgba="1 0 0 1"/>
-                      <camera name="wrist_cam" pos="0 0 0.08" fovy="60" xyaxes="1 0 0 0 -1 0"/>
+                      <!-- Group 4 is not drawn, so the cameras never see this marker. -->
+                      <site name="eef_site" pos="0 0 0.1034" size="0.004" group="4"/>
+                      <!-- Behind the gripper, looking forward and down at the fingertips, so a held cube stays in view. -->
+                      <camera name="wrist_cam" pos="-0.1 0 0.01" fovy="70" xyaxes="0 1 0 0.75 0 -0.66"/>
                       <inertial mass="0.73" pos="-0.01 0 0.03" diaginertia="0.001 0.0025 0.0017"/>
                       <geom mesh="hand_0" material="off_white" class="visual"/>
                       <geom mesh="hand_1" material="black" class="visual"/>

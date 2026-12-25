@@ -38,11 +38,11 @@ def to_observation(env: "World", instruction: str, show_cubes: bool) -> Observat
     for name in CAMERAS:
         env.renderer.update_scene(data, camera=name)
         images[name] = env.renderer.render()
-    fingers = data.qpos[env.finger_qpos]
     state = {
-        "eef_pos": data.site_xpos[env.eef_site],
+        # A copy: MuJoCo reuses this memory on the next step.
+        "eef_pos": data.site_xpos[env.eef_site].copy(),
         "eef_quat": to_xyzw(data.xquat[env.hand]),
-        "gripper": np.clip(fingers.mean() / FINGER_OPEN_M, 0.0, 1.0).reshape(1),
+        "gripper": np.array([env.gripper()]),
     }
     if show_cubes:
         state |= cube_state(env)
