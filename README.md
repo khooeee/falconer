@@ -37,7 +37,7 @@ Pick a task, press **New run**, and pick what drives the robot:
 
 - **Script** follows fixed steps, using the cubes' exact positions. It needs no AI model and no API key, so use it to check the setup.
 - **Script that drops a cube**, or **Random moves** in Cubepick, checks that failures are scored as failures.
-- **AI model** looks through the cameras and decides each move. A hosted model needs its API key, such as `ANTHROPIC_API_KEY`, in your shell or in `~/falconer/.env`, and costs money. For a model on your own computer, give the address of its OpenAI-compatible server. The model must accept images. Cubepick also tells the model exactly where the cube is, so use it to check a model and its key, not how well the model sees.
+- **AI model** looks through the cameras and decides each move. A hosted model needs its API key, such as `ANTHROPIC_API_KEY`, in your shell or in `~/falconer/.env`, and costs money. For a model on your own computer, give the address of its OpenAI-compatible server. The model must accept images. Falconer shows it one test picture before each run, and tells you if it cannot see, cannot be reached, or cannot use tools. Cubepick also tells the model exactly where the cube is, so use it to check a model and its key, not how well the model sees.
 
 Each starting layout is one trial, and every policy gets the same layouts. The columns on the task page line up, so you can see where one policy passes and another fails.
 

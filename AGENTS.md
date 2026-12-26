@@ -22,6 +22,7 @@ Electron app for running robot policies through Inspect Robots, in Isaac Lab or 
 - `src/main/isaac/` — the Isaac environment and GPU memory.
 - `src/main/cubepick/` — the Cubepick environment, and installing it with uv.
 - `src/main/mujoco/` — the MuJoCo environment, and installing Inspect Robots, MuJoCo, and the local `mujoco/` package with uv.
+- `src/main/model-check/` — shows an AI model a test picture before a run. The Python file runs in the task's environment, through the same client as the run.
 - `src/main/shellEnv/` — the user's login shell environment, so runs find API keys when the app starts from the desktop.
 - `src/main/settings.ts`, `src/main/paths.ts` — saved settings and the data folder paths.
 - `src/shared/` — types and pure helpers used by main, renderer, and tests. `runArgs.ts` turns a request into the `inspect-robots` command, `readTrials.ts` reads its log, and `parseNpy.ts` reads its pictures.

@@ -11,6 +11,7 @@ else document.addEventListener('DOMContentLoaded', applyTheme);
 
 const api: FalconerApi = {
   listRuns: () => ipcRenderer.invoke('runs:list'),
+  checkModel: (request) => ipcRenderer.invoke('model:check', request),
   startRun: (request) => ipcRenderer.invoke('runs:start', request),
   stopRun: () => ipcRenderer.invoke('runs:stop'),
   deleteRun: (dir) => ipcRenderer.invoke('runs:delete', dir),

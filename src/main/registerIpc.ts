@@ -5,6 +5,7 @@ import type { AppSettings } from '../shared/settings';
 import { installCubepick } from './cubepick/installCubepick';
 import { readEnvironment } from './environment/readEnvironment';
 import { listFrames } from './frames/listFrames';
+import { checkModel } from './model-check/checkModel';
 import { installMujoco } from './mujoco/installMujoco';
 import { readFrame } from './frames/readFrame';
 import { readGpu } from './isaac/readGpu';
@@ -16,6 +17,7 @@ import { readSettings, updateSettings } from './settings';
 
 export function registerIpc(runner: RunProcess): void {
   ipcMain.handle('runs:list', () => listRuns(runner.activeDir));
+  ipcMain.handle('model:check', (_event, request: RunRequest) => checkModel(request));
   ipcMain.handle('runs:start', (_event, request: RunRequest) => runner.start(request));
   ipcMain.handle('runs:stop', () => runner.stop());
   ipcMain.handle('runs:delete', async (_event, dir: string) => {
