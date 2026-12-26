@@ -4,11 +4,14 @@ import type { Gpu } from './gpu';
 import type { Run } from './run';
 import type { RunRequest } from './runRequest';
 import type { AppSettings } from './settings';
+import type { StartProblem } from './startProblem';
 import type { TrialFrames } from './trialFrames';
 
 /** What the window can ask the main process for, as `window.falconer`. */
 export interface FalconerApi {
   listRuns(): Promise<Run[]>;
+  /** Shows the request's AI model a test picture. Resolves to what is wrong, or null when it can see. */
+  checkModel(request: RunRequest): Promise<StartProblem | null>;
   /** Resolves to the new run's folder. */
   startRun(request: RunRequest): Promise<string>;
   stopRun(): Promise<void>;
